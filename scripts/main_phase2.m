@@ -3,6 +3,7 @@
 % performs naive vs. principled downsampling.
 
 clear; clc; close all;
+pkg load signal
 
 %% Setup
 addpath('../functions');
@@ -94,6 +95,12 @@ xlim([-4000 4000]);
 title('Anti-Aliased Decimation (8000 Hz, filtered)');
 xlabel('Frequency (Hz)'); ylabel('|X(f)|');
 
+% Expect: the naive spectrum shows folded/mirrored energy near the edges
+% of [-4000, 4000] Hz (content that was above 3800 Hz "wrapping" back in),
+% while the anti-aliased spectrum stays cleaner near those edges since
+% the Butterworth filter removed that content before downsampling.
+
+saveas(gcf, '../plots/phase2_spectral_comparison.png');
 
 %% Overlay comparison: naive vs anti-aliased (clearer view of aliasing)
 figure;
@@ -105,6 +112,7 @@ xlabel('Frequency (Hz)'); ylabel('|X(f)|');
 title('Naive vs Anti-Aliased Spectrum Overlay');
 grid on;
 
+saveas(gcf, '../plots/phase2_naive_vs_antialiased_overlay.png');
 % The red (naive) curve sits above the blue (anti-aliased) curve across
 % most of the spectrum, especially in the noise floor and near the
 % +-4000 Hz edges. This gap is the aliasing artifact: high-frequency

@@ -62,7 +62,7 @@ plot(t(zoomIdx), x_c(zoomIdx));
 title('Case (c): 50 Harmonics');
 xlabel('Time (s)'); ylabel('Amplitude');
 
-sgtitle('Convergence to Triangle Wave with Increasing Harmonics');
+saveas(gcf, '../plots/phase1_time_domain_comparison.png');
 
 % As harmonics increase, the waveform sharpens from a pure sine (a)
 % toward the characteristic pointed peaks and linear ramps of a true
@@ -80,6 +80,7 @@ xlim([-5000 5000]);  % zoom near the fundamental and low harmonics
 title('Magnitude Spectrum |X(f)| - Case (c), 50 Harmonics');
 xlabel('Frequency (Hz)'); ylabel('|X(f)|');
 grid on;
+saveas(gcf, '../plots/phase1_fft_spectrum.png');
 
 % Expected peaks at odd multiples of f0: 440, 1320, 2200, 3080, 3960 Hz, etc.
 % (and their negative-frequency mirrors), consistent with the Fourier
