@@ -2,7 +2,7 @@
 % Step 1: Design three 4th-order Butterworth filters (bass, mid, treble)
 
 clear; clc; close all;
-pkg load signal  % for freqz and butter functions
+pkg load signal
 
 %% Setup
 addpath('../functions');
@@ -75,3 +75,65 @@ y_muffled = y_muffled / max(abs(y_muffled));  % normalize to avoid clipping
 
 audiowrite(fullfile(outDir, 'y_muffled.wav'), y_muffled, fs);
 disp('Muffled mix complete. Saved as y_muffled.wav');
+
+%% Z-plane analysis: pole-zero plots for all three filters
+figure('Position', [100, 100, 1000, 400]);  % wider figure so subplots aren't cramped
+ 
+subplot(1,3,1);
+zplane(b_bass, a_bass);
+title('Bass (Low-pass)');
+ 
+subplot(1,3,2);
+zplane(b_mid, a_mid);
+title('Mid (Band-pass)');
+ 
+subplot(1,3,3);
+zplane(b_treble, a_treble);
+title('Treble (High-pass)');
+ 
+print(fullfile(plotsDir, 'phase4_zplane.png'), '-dpng', '-r300');
+
+%% Impulse response (impz) for all three filters
+[h_bass_imp, n_bass]     = impz(b_bass, a_bass);
+[h_mid_imp, n_mid]       = impz(b_mid, a_mid);
+[h_treble_imp, n_treble] = impz(b_treble, a_treble);
+ 
+figure;
+plot(n_bass, h_bass_imp, 'b'); hold on;
+plot(n_mid, h_mid_imp, 'g');
+plot(n_treble, h_treble_imp, 'r');
+legend('Bass', 'Mid', 'Treble');
+xlabel('n (samples)'); ylabel('h[n]');
+title('Impulse Responses of the 3-Band Equalizer Filters');
+grid on;
+xlim([0 150]);  % zoom into the active decay region
+ 
+print(fullfile(plotsDir, 'phase4_impz.png'), '-dpng', '-r300');
+ 
+disp('Impulse responses plotted. All three should decay toward zero, confirming stability.');
+ 
+%% FFT comparison: Bass Boost vs Muffled
+N_bb = length(y_bass_boost);
+X_bb = fftshift(fft(y_bass_boost));
+f_bb = (-N_bb/2:N_bb/2-1) * (fs/N_bb);
+ 
+N_mf = length(y_muffled);
+X_mf = fftshift(fft(y_muffled));
+f_mf = (-N_mf/2:N_mf/2-1) * (fs/N_mf);
+ 
+figure;
+subplot(2,1,1);
+plot(f_bb, abs(X_bb));
+xlim([-5000 5000]);
+title('Bass Boost - |X(f)|');
+xlabel('Frequency (Hz)'); ylabel('|X(f)|');
+ 
+subplot(2,1,2);
+plot(f_mf, abs(X_mf));
+xlim([-5000 5000]);
+title('Muffled - |X(f)|');
+xlabel('Frequency (Hz)'); ylabel('|X(f)|');
+ 
+print(fullfile(plotsDir, 'phase4_fft_bassboost_vs_muffled.png'), '-dpng', '-r300');
+ 
+disp('FFT comparison complete. Muffled should show noticeably less high-frequency content than Bass Boost.');
