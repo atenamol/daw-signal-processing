@@ -1,5 +1,4 @@
 %% Phase 4 - 3-Band Equalizer & Z-Plane Analysis
-% Step 1: Design three 4th-order Butterworth filters (bass, mid, treble)
 
 clear; clc; close all;
 pkg load signal
